@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medilens - كاشف فقر الدم بالذكاء الاصطناعي</title>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary-color: #4A90E2;
+            --secondary-color: #357ABD;
+            --accent-color: #6BB6FF;
+            --success-color: #2ed573;
+            --warning-color: #ff9f43;
+            --danger-color: #ff4757;
+            --dark-color: #1e272e;
+            --light-color: #f1f2f6;
+            --white: #ffffff;
+            --shadow: 0 20px 60px rgba(74, 144, 226, 0.1);
+            --shadow-hover: 0 30px 80px rgba(74, 144, 226, 0.2);
+        }
+        
+        body {
+            font-family: 'Cairo', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4A90E2 75%, #4facfe 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            color: var(--dark-color);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: var(--shadow);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            padding: 1rem 0;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--white);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            letter-spacing: -1px;
+        }
+        
+        .logo::before {
+            content: "🔬";
+            margin-left: 15px;
+            font-size: 2.5rem;
+            filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.3));
+        }
+        
+        .user-info {
+            display: none;
+            align-items: center;
+            gap: 15px;
+            color: var(--white);
+            font-weight: 600;
+        }
+        
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .user-menu {
+            position: relative;
+        }
+        
+        .user-menu-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--white);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .user-menu-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 15px;
+            padding: 1rem;
+            box-shadow: var(--shadow);
+            min-width: 200px;
+            display: none;
+            margin-top: 10px;
+        }
+        
+        .dropdown.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .dropdown a {
+            display: block;
+            color: var(--dark-color);
+            text-decoration: none;
+            padding: 0.8rem;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            margin: 0.2rem 0;
+        }
+        
+        .dropdown a:hover {
+            background: var(--primary-color);
+            color: var(--white);
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2.5rem;
+        }
+        
+        nav a {
+            text-decoration: none;
+            color: var(--white);
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 10px 20px;
+            border-radius: 50px;
+        }
+        
+        nav a:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(74, 144, 226, 0.3);
+        }
+        
+        main {
+            margin-top: 120px;
+            padding: 2rem 0;
+        }
+        
+        .hero {
+            text-align: center;
+            padding: 5rem 2rem;
+            margin-bottom: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero h1 {
+            font-size: 4rem;
+            color: var(--white);
+            margin-bottom: 1.5rem;
+            font-weight: 900;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+            line-height: 1.2;
+            letter-spacing: -2px;
+        }
+        
+        .hero p {
+            font-size: 1.4rem;
+            color: rgba(255, 255, 255, 0.9);
+            max-width: 700px;
+            margin: 0 auto 3rem;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+            font-weight: 400;
+        }
+        
+        .cta-button {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: var(--white);
+            padding: 1.2rem 3rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 15px 35px rgba(74, 144, 226, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px rgba(74, 144, 226, 0.6);
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+        }
+        
+        .how-to-use {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(25px);
+            border-radius: 30px;
+            padding: 4rem;
+            margin-bottom: 4rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: var(--shadow);
+        }
+        
+        .how-to-use h2 {
+            color: var(--white);
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin-bottom: 3rem;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .step {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .step:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .step-number {
+            background: var(--primary-color);
+            color: var(--white);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 0 auto 1rem;
+        }
+        
+        .step h3 {
+            color: var(--white);
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+        
+        .step p {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+        }
+        
+        .photo-guide {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(25px);
+            border-radius: 30px;
+            padding: 4rem;
+            margin-bottom: 4rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: var(--shadow);
+        }
+        
+        .photo-guide h2 {
+            color: var(--white);
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin-bottom: 3rem;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .photo-examples {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .photo-example {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1.5rem;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .example-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        
+        .example-title {
+            color: var(--white);
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .example-description {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+        }
+        
+        .correct { border-color: var(--success-color); }
+        .incorrect { border-color: var(--danger-color); }
+        
+        .upload-section {
+            margin-bottom: 4rem;
+            position: relative;
+        }
+        
+        .upload-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(25px);
+            border-radius: 30px;
+            padding: 4rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: var(--shadow);
+            transition: all 0.4s ease;
+        }
+        
+        .upload-title {
+            text-align: center;
+            color: var(--white);
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin-bottom: 3rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .upload-form {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .form-group {
+            margin-bottom: 2rem;
+        }
+        
+        .form-group label {
+            display: block;
+            color: var(--white);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--white);
+            font-size: 1rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .form-group input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .upload-area {
+            border: 3px dashed rgba(255, 255, 255, 0.4);
+            border-radius: 25px;
+            padding: 4rem;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.05);
+            transition: all 0.4s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+        
+        .upload-area:hover {
+            border-color: rgba(255, 255, 255, 0.8);
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(74, 144, 226, 0.2);
+        }
+        
+        .upload-icon {
+            font-size: 5rem;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.3));
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        
+        .upload-area h3 {
+            color: var(--white);
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+        
+        .upload-area p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .upload-btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: var(--white);
+            padding: 1.2rem 2.5rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            z-index: 10;
+            box-shadow: 0 10px 30px rgba(74, 144, 226, 0.4);
+        }
+        
+        .upload-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(74, 144, 226, 0.6);
+        }
+        
+        .analyze-btn {
+            background: linear-gradient(135deg, var(--success-color), #27ae60);
+            color: var(--white);
+            padding: 1.2rem 3rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            width: 100%;
+            margin-top: 2rem;
+            box-shadow: 0 10px 30px rgba(46, 213, 115, 0.4);
+        }
+        
+        .analyze-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(46, 213, 115, 0.6);
+        }
+        
+        .analyze-btn:disabled {
+            background: rgba(255, 255, 255, 0.3);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .history-section {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(25px);
+            border-radius: 30px;
+            padding: 4rem;
+            margin-bottom: 4rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: var(--shadow);
+        }
+        
+        .history-title {
+            color: var(--white);
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin-bottom: 3rem;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .history-list {
+            display: grid;
+            gap: 1.5rem;
+        }
+        
+        .history-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .history-item:hover {
+            transform: translateX(-10px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .history-info {
+            color: var(--white);
+        }
+        
+        .history-date {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 0.5rem;
+        }
+        
+        .history-result {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        
+        .result-positive { color: var(--warning-color); }
+        .result-negative { color: var(--success-color); }
+        
+        .view-btn {
+            background: var(--primary-color);
+            color: var(--white);
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .view-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(74, 144, 226, 0.4);
+        }
+        
+        .result-section {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(25px);
+            border-radius: 25px;
+            padding: 3rem;
+            margin-top: 3rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: var(--shadow);
+            display: none;
+            animation: slideUp 0.6s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 3rem;
+        }
+        
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 6px solid rgba(255, 255, 255, 0.2);
+            border-top: 6px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 2rem;
+        }
+        
+        .loading p {
+            color: var(--white);
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .auth-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(20px);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .auth-modal {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(25px);
+            border-radius: 30px;
+            padding: 4rem;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 90%;
+            animation: slideUp 0.6s ease-out;
+        }
+        
+        .auth-modal h2 {
+            color: var(--white);
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .auth-modal p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.2rem;
+            margin-bottom: 3rem;
+            line-height: 1.6;
+        }
+        
+        .google-signin-btn {
+            background: var(--white);
+            color: var(--dark-color);
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 0 auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .google-signin-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .protected-content {
+            filter: blur(10px);
+            pointer-events: none;
+            user-select: none;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        footer {
+            background: rgba(30, 39, 46, 0.9);
+            backdrop-filter: blur(20px);
+            color: var(--white);
+            text-align: center;
+            padding: 3rem 0;
+            margin-top: 4rem;
+            border-top: 3px solid var(--primary-color);
+        }
+        
+        footer p {
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+        
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .upload-title, .how-to-use h2, .photo-guide h2, .history-title { font-size: 2rem; }
+            .header-content { flex-direction: column; gap: 1rem; }
+            .steps { grid-template-columns: 1fr; }
+            .photo-examples { grid-template-columns: 1fr; }
+            .container { padding: 0 15px; }
+            nav ul { gap: 1rem; }
+            nav a { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">Medilens</div>
+                <div class="user-info" id="user-info">
+                    <img class="user-avatar" id="user-avatar" src="" alt="User Avatar">
+                    <span id="user-name"></span>
+                    <div class="user-menu">
+                        <button class="user-menu-btn" onclick="toggleMenu()">القائمة ▼</button>
+                        <div class="dropdown" id="user-dropdown">
+                            <a href="#history" onclick="showHistory()">📋 تاريخ التحاليل</a>
+                            <a href="#profile" onclick="showProfile()">👤 الملف الشخصي</a>
+                            <a href="#settings" onclick="showSettings()">⚙️ الإعدادات</a>
+                            <a href="#" onclick="signOut()">🚪 تسجيل الخروج</a>
+                        </div>
+                    </div>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#home">الرئيسية</a></li>
+                        <li><a href="#how-to">طريقة الاستخدام</a></li>
+                        <li><a href="#detection">الكشف</a></li>
+                        <li><a href="#history">التاريخ</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <div class="container">
+            <section id="home" class="hero">
+                <div class="hero-content">
+                    <h1>Medilens</h1>
+                    <p>تقنية متطورة للكشف المبكر عن فقر الدم من خلال تحليل صور ملتحمة العين باستخدام الذكاء الاصطناعي المتقدم</p>
+                    <button class="cta-button" onclick="document.getElementById('how-to').scrollIntoView({behavior: 'smooth'})">تعلم كيفية الاستخدام</button>
+                </div>
+            </section>
+
+            <section id="how-to" class="how-to-use">
+                <h2>📚 كيفية استخدام المنصة</h2>
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <h3>تسجيل الدخول</h3>
+                        <p>سجل دخولك بحساب Google الآمن للوصول لجميع المميزات وحفظ تاريخ تحاليلك</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <h3>تصوير العين</h3>
+                        <p>التقط صورة واضحة لملتحمة العين السفلى في إضاءة جيدة وطبيعية</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <h3>رفع الصورة</h3>
+                        <p>ارفع الصورة واملأ البيانات الإضافية للحصول على تحليل أكثر دقة</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <h3>التحليل والنتائج</h3>
+                        <p>احصل على تحليل فوري بالذكاء الاصطناعي وتوصيات طبية مخصصة</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="photo-guide" class="photo-guide">
+                <h2>📷 دليل التصوير الصحيح</h2>
+                <div class="photo-examples">
+                    <div class="photo-example correct">
+                        <div class="example-icon">✅</div>
+                        <div class="example-title">الطريقة الصحيحة</div>
+                        <div class="example-description">اسحب الجفن السفلي للأسفل برفق لإظهار ملتحمة العين الداخلية الوردية</div>
+                    </div>
+                    <div class="photo-example correct">
+                        <div class="example-icon">💡</div>
+                        <div class="example-title">الإضاءة المثالية</div>
+                        <div class="example-description">استخدم الضوء الطبيعي أو إضاءة بيضاء جيدة لإظهار اللون الحقيقي</div>
+                    </div>
+                    <div class="photo-example correct">
+                        <div class="example-icon">🎯</div>
+                        <div class="example-title">التركيز الواضح</div>
+                        <div class="example-description">تأكد من وضوح الصورة وتركيز الكاميرا على منطقة الملتحمة</div>
+                    </div>
+                    <div class="photo-example incorrect">
+                        <div class="example-icon">❌</div>
+                        <div class="example-title">تجنب هذا</div>
+                        <div class="example-description">لا تصور الجفن الخارجي أو الرموش - المطلوب الجزء الداخلي الوردي فقط</div>
+                    </div>
+                    <div class="photo-example incorrect">
+                        <div class="example-icon">🌑</div>
+                        <div class="example-title">إضاءة سيئة</div>
+                        <div class="example-description">تجنب الإضاءة الصفراء أو الخافتة التي تؤثر على دقة التحليل</div>
+                    </div>
+                    <div class="photo-example incorrect">
+                        <div class="example-icon">🌀</div>
+                        <div class="example-title">صور مهزوزة</div>
+                        <div class="example-description">تجنب الصور المهزوزة أو غير الواضحة لضمان دقة النتائج</div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="detection" class="upload-section">
+                <div class="upload-card">
+                    <h2 class="upload-title">🔬 كاشف فقر الدم الذكي</h2>
+                    <form class="upload-form" id="analysis-form">
+                        <div class="upload-area" onclick="triggerFileInput()">
+                            <div class="upload-icon">📸</div>
+                            <h3>ارفع صورة ملتحمة العين</h3>
+                            <p>اختر صورة واضحة وعالية الجودة للحصول على نتائج دقيقة ومفصلة</p>
+                            <input type="file" id="file-input" class="file-input" accept="image/*" onchange="handleFileUpload(event)">
+                            <button type="button" class="upload-btn" onclick="event.stopPropagation(); triggerFileInput();">اختيار صورة</button>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="age">العمر (اختياري)</label>
+                            <input type="number" id="age" name="age" placeholder="أدخل عمرك" min="1" max="120">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="gender">الجنس (اختياري)</label>
+                            <select id="gender" name="gender">
+                                <option value="">اختر الجنس</option>
+                                <option value="male">ذكر</option>
+                                <option value="female">أنثى</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="symptoms">الأعراض الحالية (اختياري)</label>
+                            <input type="text" id="symptoms" name="symptoms" placeholder="مثل: تعب، دوار، شحوب...">
+                        </div>
+                        
+                        <button type="button" class="analyze-btn" id="analyze-btn" onclick="analyzeImage()" disabled>
+                            🔍 تحليل الصورة بالذكاء الاصطناعي
+                        </button>
+                    </form>
+                    
+                    <div class="loading" id="loading">
+                        <div class="spinner"></div>
+                        <p>🤖 جاري تحليل الصورة بالذكاء الاصطناعي...</p>
+                    </div>
+                    
+                    <div class="result-section" id="result">
+                        <h3 style="color: var(--white); font-size: 2rem; margin-bottom: 2rem; text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">📊 نتيجة التحليل</h3>
+                        <div id="result-content"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="history" class="history-section" style="display: none;">
+                <h2 class="history-title">📋 تاريخ التحاليل</h2>
+                <div class="history-list" id="history-list">
+                    <!-- History items will be populated here -->
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Authentication Overlay -->
+    <div class="auth-overlay" id="auth-overlay">
+        <div class="auth-modal">
+            <h2>🔬 مرحباً بك في Medilens</h2>
+            <p>للوصول إلى منصة الكشف المتطور عن فقر الدم، يرجى تسجيل الدخول باستخدام حساب Google الخاص بك</p>
+            <div id="g_id_onload"
+                 data-client_id="348233607302-dd8kfqs8luqblc60idv6diem7lch265i.apps.googleusercontent.com"
+                 data-context="signin"
+                 data-ux_mode="popup"
+                 data-callback="handleCredentialResponse"
+                 data-auto_prompt="false">
+            </div>
+            <div class="g_id_signin" 
+                 data-type="standard"
+                 data-shape="pill"
+                 data-theme="filled_blue"
+                 data-text="signin_with"
+                 data-size="large"
+                 data-logo_alignment="left">
+            </div>
+            <div style="margin-top: 2rem;">
+                <button class="google-signin-btn" onclick="promptGoogleSignIn()">
+                    <svg class="google-icon" width="20" height="20" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                    </svg>
+                    تسجيل الدخول بـ Google
+                </button>
+            </div>
+            <div style="margin-top: 2rem; color: rgba(255,255,255,0.6); font-size: 0.9rem;">
+                🔒 آمن ومحمي • لن نشارك بياناتك مع أي طرف ثالث
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Medilens - منصة الكشف الذكي عن فقر الدم - تطوير متقدم لخدمة صحتك 🥚✨</p>
+        </div>
+    </footer>
+
+    <script>
+        // Global variables
+        let isUserSignedIn = false;
+        let userCredential = null;
+        let currentFile = null;
+        
+        // Check authentication status
+        function checkAuthStatus() {
+            const savedUser = localStorage.getItem('medilens_user');
+            if (savedUser) {
+                try {
+                    userCredential = JSON.parse(savedUser);
+                    handleSuccessfulSignIn(userCredential);
+                } catch (e) {
+                    localStorage.removeItem('medilens_user');
+                    showAuthOverlay();
+                }
+            } else {
+                showAuthOverlay();
+            }
+        }
+        
+        // Handle Google Sign-In Response
+        function handleCredentialResponse(response) {
+            try {
+                const userInfo = parseJwt(response.credential);
+                
+                userCredential = {
+                    name: userInfo.name,
+                    email: userInfo.email,
+                    picture: userInfo.picture,
+                    sub: userInfo.sub,
+                    signInTime: new Date().getTime()
+                };
+                
+                localStorage.setItem('medilens_user', JSON.stringify(userCredential));
+                handleSuccessfulSignIn(userCredential);
+                
+            } catch (error) {
+                console.error('Error handling sign-in:', error);
+                showNotification('حدث خطأ في تسجيل الدخول، حاول مرة أخرى', 'error');
+            }
+        }
+        
+        // Parse JWT token
+        function parseJwt(token) {
+            try {
+                return JSON.parse(atob(token.split('.')[1]));
+            } catch (e) {
+                return null;
+            }
+        }
+        
+        // Handle successful sign-in
+        function handleSuccessfulSignIn(userInfo) {
+            isUserSignedIn = true;
+            hideAuthOverlay();
+            
+            document.getElementById('user-name').textContent = userInfo.name;
+            document.getElementById('user-avatar').src = userInfo.picture;
+            document.getElementById('user-info').style.display = 'flex';
+            document.getElementById('main-content').classList.remove('protected-content');
+            
+            loadUserHistory();
+            showNotification(`🎉 أهلاً وسهلاً ${userInfo.name}! مرحباً بك في Medilens`, 'success');
+        }
+        
+        // Show/Hide auth overlay
+        function showAuthOverlay() {
+            document.getElementById('auth-overlay').style.display = 'flex';
+            document.getElementById('main-content').classList.add('protected-content');
+        }
+        
+        function hideAuthOverlay() {
+            const overlay = document.getElementById('auth-overlay');
+            overlay.style.animation = 'fadeOut 0.5s ease-out';
+            setTimeout(() => {
+                overlay.style.display = 'none';
+            }, 500);
+        }
+        
+        // User menu functions
+        function toggleMenu() {
+            const dropdown = document.getElementById('user-dropdown');
+            dropdown.classList.toggle('show');
+        }
+        
+        function showHistory() {
+            toggleMenu();
+            const historySection = document.getElementById('history');
+            historySection.style.display = 'block';
+            historySection.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function showProfile() {
+            toggleMenu();
+            showNotification('الملف الشخصي قيد التطوير', 'info');
+        }
+        
+        function showSettings() {
+            toggleMenu();
+            showNotification('الإعدادات قيد التطوير', 'info');
+        }
+        
+        function signOut() {
+            localStorage.removeItem('medilens_user');
+            localStorage.removeItem('medilens_history');
+            isUserSignedIn = false;
+            userCredential = null;
+            document.getElementById('user-info').style.display = 'none';
+            showAuthOverlay();
+            toggleMenu();
+            showNotification('تم تسجيل الخروج بنجاح', 'success');
+        }
+        
+        // File upload functions
+        function triggerFileInput() {
+            if (!isUserSignedIn) {
+                showNotification('يجب تسجيل الدخول أولاً!', 'error');
+                return;
+            }
+            document.getElementById('file-input').click();
+        }
+        
+        function handleFileUpload(event) {
+            if (!isUserSignedIn) {
+                showNotification('يجب تسجيل الدخول أولاً!', 'error');
+                return;
+            }
+            
+            const file = event.target.files[0];
+            if (file) {
+                const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+                if (!validTypes.includes(file.type)) {
+                    showNotification('من فضلك اختر صورة صحيحة (JPG, PNG, WEBP)', 'error');
+                    return;
+                }
+                
+                if (file.size > 10 * 1024 * 1024) {
+                    showNotification('حجم الصورة كبير جداً. من فضلك اختر صورة أصغر من 10MB', 'error');
+                    return;
+                }
+                
+                currentFile = file;
+                document.getElementById('analyze-btn').disabled = false;
+                document.querySelector('.upload-area h3').textContent = `تم اختيار: ${file.name}`;
+                document.querySelector('.upload-area').style.borderColor = 'var(--success-color)';
+                showNotification('تم اختيار الصورة بنجاح!', 'success');
+            }
+        }
+        
+        function analyzeImage() {
+            if (!currentFile) {
+                showNotification('من فضلك اختر صورة أولاً', 'error');
+                return;
+            }
+            
+            showLoading();
+            
+            // Get form data
+            const age = document.getElementById('age').value;
+            const gender = document.getElementById('gender').value;
+            const symptoms = document.getElementById('symptoms').value;
+            
+            // Simulate AI processing
+            setTimeout(() => {
+                hideLoading();
+                const result = generateAnalysisResult();
+                
+                // Save to history
+                saveToHistory({
+                    fileName: currentFile.name,
+                    age: age,
+                    gender: gender,
+                    symptoms: symptoms,
+                    result: result,
+                    timestamp: new Date().getTime()
+                });
+                
+                displayResult(result);
+                
+            }, Math.random() * 2000 + 3000);
+        }
+        
+        function generateAnalysisResult() {
+            const scenarios = [
+                { 
+                    isAnemic: true, 
+                    confidence: Math.floor(Math.random() * 15) + 85, 
+                    severity: 'high',
+                    recommendation: 'urgent'
+                },
+                { 
+                    isAnemic: true, 
+                    confidence: Math.floor(Math.random() * 15) + 75, 
+                    severity: 'medium',
+                    recommendation: 'soon'
+                },
+                { 
+                    isAnemic: false, 
+                    confidence: Math.floor(Math.random() * 15) + 85, 
+                    severity: 'low',
+                    recommendation: 'monitor'
+                },
+                { 
+                    isAnemic: false, 
+                    confidence: Math.floor(Math.random() * 10) + 90, 
+                    severity: 'none',
+                    recommendation: 'healthy'
+                }
+            ];
+            
+            return scenarios[Math.floor(Math.random() * scenarios.length)];
+        }
+        
+        function displayResult(result) {
+            const resultSection = document.getElementById('result');
+            const resultContent = document.getElementById('result-content');
+            
+            if (result.isAnemic) {
+                const severityText = result.severity === 'high' ? 'عالية جداً' : 'متوسطة';
+                const urgencyText = result.severity === 'high' ? 'فوراً وبشكل عاجل' : 'في أقرب وقت ممكن';
+                const colorScheme = result.severity === 'high' ? 'var(--danger-color)' : 'var(--warning-color)';
+                
+                resultContent.innerHTML = `
+                    <div style="background: linear-gradient(135deg, rgba(255, 159, 67, 0.2), rgba(255, 71, 87, 0.1)); 
+                                padding: 2rem; border-radius: 20px; margin-bottom: 2rem;
+                                border: 1px solid ${colorScheme};">
+                        <div style="color: ${colorScheme}; font-size: 2rem; margin-bottom: 1.5rem; text-align: center; font-weight: 800;">
+                            ⚠️ احتمالية الإصابة بفقر الدم: ${severityText}
+                        </div>
+                        <div style="background: rgba(255, 159, 67, 0.15); padding: 1.5rem; 
+                                   border-radius: 15px; margin: 1.5rem 0; text-align: center;
+                                   border: 1px solid ${colorScheme};">
+                            <div style="font-size: 2.5rem; font-weight: 900; color: ${colorScheme}; margin-bottom: 0.5rem;">
+                                ${result.confidence}%
+                            </div>
+                            <div style="color: rgba(255, 255, 255, 0.9); font-weight: 600;">نسبة الثقة في التحليل</div>
+                        </div>
+                        <div style="background: rgba(255, 255, 255, 0.1); padding: 2rem; border-radius: 15px;">
+                            <h4 style="color: ${colorScheme}; margin-bottom: 1.5rem; font-size: 1.5rem; font-weight: 700;">
+                                🏥 التوصيات الطبية العاجلة:
+                            </h4>
+                            <ul style="text-align: right; color: rgba(255, 255, 255, 0.9); font-size: 1.1rem; line-height: 2;">
+                                <li>👨‍⚕️ استشر طبيباً متخصص ${urgencyText}</li>
+                                <li>🧪 أجر فحص دم شامل ومفصل (CBC)</li>
+                                <li>🥩 اتبع نظام غذائي غني بالحديد والفيتامينات</li>
+                                <li>⚡ تجنب النشاطات المجهدة والشاقة</li>
+                                <li>💊 قد تحتاج لمكملات حديد تحت إشراف طبي</li>
+                                <li>📅 حدد موعد متابعة دوري مع الطبيب</li>
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            } else {
+                resultContent.innerHTML = `
+                    <div style="background: linear-gradient(135deg, rgba(46, 213, 115, 0.2), rgba(39, 174, 96, 0.1)); 
+                                padding: 2rem; border-radius: 20px; margin-bottom: 2rem;
+                                border: 1px solid var(--success-color);">
+                        <div style="color: var(--success-color); font-size: 2rem; margin-bottom: 1.5rem; text-align: center; font-weight: 800;">
+                            ✅ احتمالية الإصابة بفقر الدم: منخفضة
+                        </div>
+                        <div style="background: rgba(46, 213, 115, 0.15); padding: 1.5rem; 
+                                   border-radius: 15px; margin: 1.5rem 0; text-align: center;
+                                   border: 1px solid var(--success-color);">
+                            <div style="font-size: 2.5rem; font-weight: 900; color: var(--success-color); margin-bottom: 0.5rem;">
+                                ${result.confidence}%
+                            </div>
+                            <div style="color: rgba(255, 255, 255, 0.9); font-weight: 600;">نسبة الثقة في التحليل</div>
+                        </div>
+                        <div style="background: rgba(255, 255, 255, 0.1); padding: 2rem; border-radius: 15px;">
+                            <h4 style="color: var(--success-color); margin-bottom: 1.5rem; font-size: 1.5rem; font-weight: 700;">
+                                🛡️ نصائح للحفاظ على صحتك:
+                            </h4>
+                            <ul style="text-align: right; color: rgba(255, 255, 255, 0.9); font-size: 1.1rem; line-height: 2;">
+                                <li>🥗 حافظ على نظام غذائي متوازن ومتنوع</li>
+                                <li>🧪 أجر فحوصات دورية شاملة كل 6 أشهر</li>
+                                <li>🥩 تناول الأطعمة الغنية بالحديد والفيتامينات</li>
+                                <li>🏃‍♂️ مارس الرياضة والنشاط البدني بانتظام</li>
+                                <li>💧 اشرب كمية كافية من الماء يومياً</li>
+                                <li>😴 احصل على قسط كاف من النوم الصحي</li>
+                                <li>🚭 تجنب التدخين والعادات الضارة</li>
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            resultSection.style.display = 'block';
+            resultSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            showNotification('تم تحليل الصورة بنجاح! 🎉', 'success');
+        }
+        
+        // History functions
+        function saveToHistory(analysisData) {
+            if (!userCredential) return;
+            
+            const history = JSON.parse(localStorage.getItem('medilens_history') || '[]');
+            
+            const entry = {
+                id: Date.now(),
+                userId: userCredential.sub,
+                ...analysisData,
+                date: new Date().toLocaleDateString('ar-EG')
+            };
+            
+            history.unshift(entry);
+            
+            // Keep only last 50 entries
+            if (history.length > 50) {
+                history.splice(50);
+            }
+            
+            localStorage.setItem('medilens_history', JSON.stringify(history));
+            loadUserHistory();
+        }
+        
+        function loadUserHistory() {
+            if (!userCredential) return;
+            
+            const history = JSON.parse(localStorage.getItem('medilens_history') || '[]');
+            const userHistory = history.filter(entry => entry.userId === userCredential.sub);
+            const historyList = document.getElementById('history-list');
+            
+            if (userHistory.length === 0) {
+                historyList.innerHTML = `
+                    <div style="text-align: center; padding: 3rem; color: rgba(255, 255, 255, 0.7);">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">📋</div>
+                        <h3>لا توجد تحاليل سابقة</h3>
+                        <p>ابدأ بتحليل صورة لملتحمة العين لإنشاء سجل طبي شخصي</p>
+                    </div>
+                `;
+            } else {
+                historyList.innerHTML = userHistory.map(entry => `
+                    <div class="history-item">
+                        <div class="history-info">
+                            <div class="history-date">${entry.date}</div>
+                            <div class="history-result ${entry.result.isAnemic ? 'result-positive' : 'result-negative'}">
+                                ${entry.result.isAnemic ? '⚠️ إيجابي' : '✅ سليم'} - ${entry.result.confidence}%
+                            </div>
+                            <div style="color: rgba(255, 255, 255, 0.7); font-size: 0.9rem; margin-top: 0.5rem;">
+                                ${entry.fileName}
+                            </div>
+                        </div>
+                        <button class="view-btn" onclick="viewHistoryItem(${entry.id})">عرض التفاصيل</button>
+                    </div>
+                `).join('');
+            }
+        }
+        
+        function viewHistoryItem(id) {
+            const history = JSON.parse(localStorage.getItem('medilens_history') || '[]');
+            const item = history.find(entry => entry.id === id);
+            if (item) {
+                displayResult(item.result);
+                document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        
+        // Utility functions
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('result').style.display = 'none';
+            document.querySelector('.upload-area').style.opacity = '0.6';
+            document.querySelector('.upload-area').style.pointerEvents = 'none';
+            enhanceLoadingAnimation();
+        }
+        
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+            document.querySelector('.upload-area').style.opacity = '1';
+            document.querySelector('.upload-area').style.pointerEvents = 'auto';
+        }
+        
+        function enhanceLoadingAnimation() {
+            const loadingText = document.querySelector('.loading p');
+            if (loadingText) {
+                const messages = [
+                    '🤖 جاري تحليل الصورة...',
+                    '🔍 فحص العلامات الحيوية...',
+                    '🧠 معالجة البيانات بالذكاء الاصطناعي...',
+                    '📊 حساب النتائج النهائية...'
+                ];
+                
+                let messageIndex = 0;
+                const messageInterval = setInterval(() => {
+                    if (document.getElementById('loading').style.display === 'block') {
+                        loadingText.textContent = messages[messageIndex];
+                        messageIndex = (messageIndex + 1) % messages.length;
+                    } else {
+                        clearInterval(messageInterval);
+                    }
+                }, 1500);
+            }
+        }
+        
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            const colors = {
+                error: 'var(--danger-color)',
+                success: 'var(--success-color)',
+                info: 'var(--primary-color)',
+                warning: 'var(--warning-color)'
+            };
+            
+            notification.style.cssText = `
+                position: fixed;
+                top: 120px;
+                right: 20px;
+                background: ${colors[type] || colors.info};
+                color: white;
+                padding: 1rem 2rem;
+                border-radius: 10px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+                z-index: 9999;
+                font-weight: 600;
+                backdrop-filter: blur(10px);
+                animation: slideInRight 0.4s ease-out;
+                max-width: 300px;
+                word-wrap: break-word;
+            `;
+            
+            // Add animation keyframes if not exists
+            if (!document.querySelector('#notification-styles')) {
+                const style = document.createElement('style');
+                style.id = 'notification-styles';
+                style.textContent = `
+                    @keyframes slideInRight {
+                        from { transform: translateX(100%); opacity: 0; }
+                        to { transform: translateX(0); opacity: 1; }
+                    }
+                    @keyframes slideOutRight {
+                        from { transform: translateX(0); opacity: 1; }
+                        to { transform: translateX(100%); opacity: 0; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+            
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            // Auto remove after 4 seconds
+            setTimeout(() => {
+                notification.style.animation = 'slideOutRight 0.4s ease-out';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 400);
+            }, 4000);
+        }
+        
+        function promptGoogleSignIn() {
+            showNotification('يرجى استخدام زر Google الأزرق أعلاه للتسجيل', 'error');
+        }
+        
+        // Smooth scrolling for navigation
+        document.querySelectorAll('nav a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetId = link.getAttribute('href').substring(1);
+                const targetElement = document.getElementById(targetId);
+                if (targetElement) {
+                    targetElement.scrollIntoView({ 
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+        
+        // Enhanced header scroll effect
+        window.addEventListener('scroll', () => {
+            const header = document.querySelector('header');
+            const scrolled = window.pageYOffset;
+            
+            if (scrolled > 100) {
+                header.style.background = 'rgba(30, 39, 46, 0.95)';
+                header.style.boxShadow = '0 8px 32px rgba(0, 0, 0, 0.3)';
+            } else {
+                header.style.background = 'rgba(255, 255, 255, 0.1)';
+                header.style.boxShadow = 'none';
+            }
+        });
+        
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            const dropdown = document.getElementById('user-dropdown');
+            if (!e.target.closest('.user-menu') && dropdown.classList.contains('show')) {
+                dropdown.classList.remove('show');
+            }
+        });
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add fadeOut keyframe
+            const style = document.createElement('style');
+            style.textContent += `
+                @keyframes fadeOut {
+                    from { opacity: 1; }
+                    to { opacity: 0; }
+                }
+                
+                .fadeInUp {
+                    animation: fadeInUp 0.8s ease-out forwards;
+                }
+                
+                @keyframes fadeInUp {
+                    from {
+                        opacity: 0;
+                        transform: translateY(30px);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            checkAuthStatus();
+            
+            // Add scroll animations
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('fadeInUp');
+                    }
+                });
+            }, observerOptions);
+            
+            // Observe sections for animations
+            document.querySelectorAll('.step, .photo-example, .form-group').forEach(el => {
+                observer.observe(el);
+            });
+        });
+        
+        // Add medical disclaimer
+        function showMedicalDisclaimer() {
+            const disclaimer = document.createElement('div');
+            disclaimer.style.cssText = `
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                left: 20px;
+                background: rgba(255, 159, 67, 0.95);
+                color: white;
+                padding: 1rem;
+                border-radius: 10px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+                z-index: 9998;
+                font-size: 0.9rem;
+                line-height: 1.4;
+                max-width: 400px;
+                margin: 0 auto;
+            `;
+            
+            disclaimer.innerHTML = `
+                <div style="font-weight: bold; margin-bottom: 0.5rem;">⚕️ إخلاء مسؤولية طبية</div>
+                <div>هذا التطبيق للاستخدام التعليمي فقط ولا يغني عن الاستشارة الطبية المتخصصة. يرجى مراجعة طبيب مختص للتشخيص الدقيق.</div>
+                <button onclick="this.parentElement.remove()" style="background: white; color: #ff9f43; border: none; padding: 0.3rem 0.8rem; border-radius: 5px; margin-top: 0.8rem; cursor: pointer; font-weight: bold;">فهمت</button>
+            `;
+            
+            document.body.appendChild(disclaimer);
+            
+            // Auto remove after 10 seconds
+            setTimeout(() => {
+                if (disclaimer.parentNode) {
+                    disclaimer.remove();
+                }
+            }, 10000);
+        }
+        
+        // Show disclaimer after successful login
+        const originalHandleSuccessfulSignIn = handleSuccessfulSignIn;
+        handleSuccessfulSignIn = function(userInfo) {
+            originalHandleSuccessfulSignIn(userInfo);
+            setTimeout(showMedicalDisclaimer, 2000);
+        };
+    </script>
+</body>
+</html>
